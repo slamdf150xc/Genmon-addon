@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 set -e
 
-touch "/etc/genmon/kwlog.txt"
+# touch "/etc/genmon/kwlog.txt"
 
 ### Define config files ###
 genmqttconf="/addons/genmon/genmqtt.conf"
