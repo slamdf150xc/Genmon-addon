@@ -50,6 +50,13 @@ then
     sed -i "s/disableimap = false/disableimap = true/g" $mymailconf
     sed -i "s/disablesmtp = false/disablesmtp = true/g" $mymailconf
 
+    ### Update and install requirements.txt ###
+    if [ -f "$genmonconfpath/requirements.txt" ];
+    then
+        bashio::log.yellow "Updating requirements..."
+        pip install -r requirements.txt
+    fi
+
     ### Turn off CPU temp guage ###
     bashio::log.yellow "Disable CPU temp guage..."
     echo "useraspberrypicputempgauge = false" >> $genmonconf

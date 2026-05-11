@@ -12,8 +12,9 @@ RUN git clone https://github.com/jgyates/genmon.git /opt/genmon
 
 WORKDIR /opt/genmon
 
-#RUN pip install -r requirements.txt
 RUN pip install spidev
+
+RUN sed -i "s/Flask/Flask>=2.2.2/g" /opt/genmon/requirements.txt
 
 RUN chmod +x /opt/genmon/genmonmaint.sh
 RUN /bin/bash /opt/genmon/genmonmaint.sh -i -n
