@@ -1,4 +1,4 @@
-FROM ghcr.io/home-assistant/${BUILD_ARCH}-base-python:3.12-alpine3.19
+FROM ghcr.io/home-assistant/amd64-base-python:3.12-alpine3.19
 
 EXPOSE 8000
 
@@ -40,7 +40,7 @@ ARG BUILD_VERSION
 LABEL \
     io.hass.name="${BUILD_NAME}" \
     io.hass.description="${BUILD_DESCRIPTION}" \
-    io.hass.arch="aarch64|amd64" \
+    io.hass.arch="${BUILD_ARCH}" \
     io.hass.type="addon" \
     io.hass.version=${BUILD_VERSION} \
     maintainer="Randy Brown <slamdf150xc@gmail.com>" \
