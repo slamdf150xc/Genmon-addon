@@ -1,3 +1,12 @@
+# Build arguments
+ARG BUILD_ARCH
+ARG BUILD_DATE
+ARG BUILD_DESCRIPTION
+ARG BUILD_NAME
+ARG BUILD_REF
+ARG BUILD_REPOSITORY
+ARG BUILD_VERSION
+
 FROM ghcr.io/home-assistant/amd64-base-python:3.12-alpine3.19
 
 EXPOSE 8000
@@ -26,15 +35,6 @@ RUN /opt/genmon/startgenmon.sh start
 COPY run.sh /
 RUN chmod +x /run.sh
 CMD [ "/run.sh" ]
-
-# Build arguments
-ARG BUILD_ARCH
-ARG BUILD_DATE
-ARG BUILD_DESCRIPTION
-ARG BUILD_NAME
-ARG BUILD_REF
-ARG BUILD_REPOSITORY
-ARG BUILD_VERSION
 
 # Labels
 LABEL \
