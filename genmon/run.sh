@@ -100,7 +100,7 @@ if [ ! -f "${MARKER_FILE}" ]; then
     replace_value "${MYMAIL_CONF}" "disablesmtp = false" "disablesmtp = true"
 
     if [ -f "${CONFIG_DIR}/requirements.txt" ]; then
-        log_warn "Installing requirements..."
+        # log_warn "Installing requirements..."
         pip install --no-cache-dir -r "${CONFIG_DIR}/requirements.txt"
     fi
 
@@ -118,5 +118,4 @@ if [ ! -f "${MARKER_FILE}" ]; then
 fi
 
 bashio::log.yellow "Starting GenMon services..."
-"${GENMON_DIR}/startgenmon.sh" start -c "${CONFIG_DIR}"
-tail -F /var/log/genmon.log
+"${GENMON_DIR}/startgenmon.sh" start -c "${CONFIG_DIR}" && tail -F /var/log/genmon.log
