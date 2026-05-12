@@ -1,4 +1,3 @@
-#ARG BUILD_FROM
 FROM ghcr.io/home-assistant/${BUILD_ARCH}-base-python:3.12-alpine3.19
 
 EXPOSE 8000
