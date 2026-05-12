@@ -14,8 +14,8 @@ WORKDIR /opt/genmon
 RUN pip install spidev
 
 RUN sed -i "s/Flask/Flask>=2.2.2/g" /opt/genmon/requirements.txt
-RUN sed -i "$a pyserial-asyncio" /opt/genmon/requirements.txt
-RUN sed -i "$a pyserial>=3.5" /opt/genmon/requirements.txt
+RUN sed -i '$a pyserial-asyncio' /opt/genmon/requirements.txt
+RUN sed -i '$a pyserial>=3.5' /opt/genmon/requirements.txt
 
 RUN chmod +x /opt/genmon/genmonmaint.sh
 RUN /bin/bash /opt/genmon/genmonmaint.sh -i -n
