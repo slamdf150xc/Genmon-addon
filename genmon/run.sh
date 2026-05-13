@@ -24,7 +24,7 @@ mqtt_password="$(bashio::config 'mqtt_password')"
 mqtt_port="$(bashio::config 'mqtt_port')"
 
 log_info() {
-    bashio::log.green "${1}"
+    bashio::log "${1}"
 }
 
 log_warn() {
@@ -87,28 +87,42 @@ enable_mqtt_config() {
 
 ensure_config_dir
 
+if [ ! -d "/ect/genmon" ]; then
+    mkdir -p "/etc/genmon"
+fi
 touch "${LOG_FILE}"
 
 if [ ! -f "${MARKER_FILE}" ]; then
-    log_info "Modifying configuration files..."
+    log_warn "Modifying configuration files..."
 
+    log_info "Enabling serial TCP..."
     replace_value "${GENMON_CONF}" "use_serial_tcp = False" "use_serial_tcp = True"
+    log_info "Disabling outage check..."
     replace_value "${GENMON_CONF}" "disableoutagecheck = False" "disableoutagecheck = true"
+    # log_info "Setting serial TCP address and port..."
+    # set_key_value "${GENMON_CONF}" "port" "socket://${serial_tcp_ip_address}:${serial_tcp_port}"
 
+    log_info "Modifying email files..."
     replace_value "${MYMAIL_CONF}" "disableemail = false" "disableemail = true"
     replace_value "${MYMAIL_CONF}" "disableimap = false" "disableimap = true"
     replace_value "${MYMAIL_CONF}" "disablesmtp = false" "disablesmtp = true"
 
-    if [ -f "${CONFIG_DIR}/requirements.txt" ]; then
-        # log_warn "Installing requirements..."
-        pip install --no-cache-dir -r "${CONFIG_DIR}/requirements.txt"
-    fi
+    # if [ -f "${GENMON_DIR}/requirements.txt" ]; then
+    #     log_warn "Installing requirements..."
+    #     pip install --no-cache-dir --root-user-action=ignore -r "${GENMON_DIR}/requirements.txt"
+    # fi
 
+    log_info "Disabling Raspberry Pi CPU temperature gauge..."
     append_if_missing "${GENMON_CONF}" "useraspberrypicputempgauge = false"
+    log_info "Setting generator size..."
     set_key_value "${GENMON_CONF}" "nominalkw" "${generator_size}"
+    log_info "Setting fuel type..."
     set_key_value "${GENMON_CONF}" "fueltype" "${fuel_type}"
+    log_info "Setting site name..."
     set_key_value "${GENMON_CONF}" "sitename" "${sitename}"
+    log_info "Setting serial TCP address..."
     set_key_value "${GENMON_CONF}" "serial_tcp_address" "${serial_tcp_ip_address}"
+    log_info "Setting serial TCP port..."
     set_key_value "${GENMON_CONF}" "serial_tcp_port" "${serial_tcp_port}"
 
     enable_mqtt_config
@@ -117,5 +131,5 @@ if [ ! -f "${MARKER_FILE}" ]; then
     log_info "Config updates complete!"
 fi
 
-bashio::log.yellow "Starting GenMon services..."
-"${GENMON_DIR}/startgenmon.sh" start -c "${CONFIG_DIR}" && tail -F /var/log/genmon.log
+bashio::log.green "Starting GenMon services..."
+"${GENMON_DIR}/startgenmon.sh" -c "${CONFIG_DIR}" start && tail -F /var/log/genmon.log

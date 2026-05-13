@@ -1,6 +1,6 @@
 ---
 name: GenMon
-version: 0.3.8
+version: 0.3.30
 slug: genmon
 description: GenMon add-on for Home Assistant
 url: https://github.com/slamdf150xc/Genmon-addon

@@ -18,19 +18,20 @@ RUN apk add --no-cache git net-tools sudo gcc cmake make libffi-dev cargo libmod
 
 RUN git clone https://github.com/jgyates/genmon.git /opt/genmon
 
+RUN sed -i 's/config_path="-c \$2"/config_path="\$2"/; s/ \$config_path/ -c "$config_path"/g' /opt/genmon/startgenmon.sh
+
 WORKDIR /opt/genmon
 
 RUN pip install spidev
 
 RUN sed -i "s/Flask/Flask>=2.2.2/g" /opt/genmon/requirements.txt
-RUN sed -i '$a pyserial-asyncio' /opt/genmon/requirements.txt
-RUN sed -i '$a pyserial>=3.5' /opt/genmon/requirements.txt
 
 RUN chmod +x /opt/genmon/genmonmaint.sh
-RUN /bin/bash /opt/genmon/genmonmaint.sh -i -n
+RUN chmod +x /opt/genmon/genloader.py /opt/genmon/genserv.py /opt/genmon/genmon.py
+RUN /bin/bash /opt/genmon/genmonmaint.sh -i -n -c /addon/genmon
 
-RUN chmod +x /opt/genmon/startgenmon.sh
-RUN /opt/genmon/startgenmon.sh start
+# RUN chmod +x /opt/genmon/startgenmon.sh
+# RUN /opt/genmon/startgenmon.sh start
 
 COPY run.sh /
 RUN chmod +x /run.sh
