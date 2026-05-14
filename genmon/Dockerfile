@@ -30,6 +30,8 @@ RUN chmod +x /opt/genmon/genmonmaint.sh
 RUN chmod +x /opt/genmon/genloader.py /opt/genmon/genserv.py /opt/genmon/genmon.py
 RUN /bin/bash /opt/genmon/genmonmaint.sh -i -n -c /addons/genmon
 
+COPY genmon.js /opt/genmon/static/js/
+
 COPY genservext.py /opt/genmon/
 RUN chmod +x /opt/genmon/genservext.py
 
