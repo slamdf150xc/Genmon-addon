@@ -87,9 +87,10 @@ enable_mqtt_config() {
 
 ensure_config_dir
 
-if [ ! -d "/ect/genmon" ]; then
-    mkdir -p "/etc/genmon"
-fi
+# Create necessary directories for logs - FIXED TYPO
+mkdir -p /var/log
+mkdir -p /etc/genmon
+
 touch "${LOG_FILE}"
 
 if [ ! -f "${MARKER_FILE}" ]; then

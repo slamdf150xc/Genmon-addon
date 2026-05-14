@@ -1,6 +1,6 @@
 ---
 name: GenMon
-version: 0.3.30
+version: 0.3.35
 slug: genmon
 description: GenMon add-on for Home Assistant
 url: https://github.com/slamdf150xc/Genmon-addon
@@ -33,4 +33,7 @@ schema:
   mqtt_port: port?
 ingress: true
 ingress_port: 8000
+ingress_entry: /
+panel_title: GenMon
 panel_icon: mdi:engine-outline
+panel_admin: true

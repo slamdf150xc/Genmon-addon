@@ -28,10 +28,7 @@ RUN sed -i "s/Flask/Flask>=2.2.2/g" /opt/genmon/requirements.txt
 
 RUN chmod +x /opt/genmon/genmonmaint.sh
 RUN chmod +x /opt/genmon/genloader.py /opt/genmon/genserv.py /opt/genmon/genmon.py
-RUN /bin/bash /opt/genmon/genmonmaint.sh -i -n -c /addon/genmon
-
-# RUN chmod +x /opt/genmon/startgenmon.sh
-# RUN /opt/genmon/startgenmon.sh start
+RUN /bin/bash /opt/genmon/genmonmaint.sh -i -n -c /addons/genmon
 
 COPY run.sh /
 RUN chmod +x /run.sh
