@@ -1,15 +1,26 @@
 ---
 name: GenMon
-version: 0.3.35
+version: 0.3.45
 slug: genmon
 description: GenMon add-on for Home Assistant
 url: https://github.com/slamdf150xc/Genmon-addon
-codenotary: slamdf150xc@gmail.com
+# ingress: true
+# ingress_port: 8000
+# ingress_entry: /
+# panel_title: GenMon
+# panel_icon: mdi:engine-outline
+# panel_admin: true
+ingress: false
+ports:
+  "8000/tcp": 8000 # This maps GenMon's port 8000 to your dev environment host
+webui: http://[HOST]:[PORT:8000]/
+# host_network: true
 init: false
 hassio_api: true
 hassio_role: default
 map:
-  - addons:rw
+  - type: addons
+    read_only: false
 arch:
   - aarch64
   - amd64
@@ -31,9 +42,3 @@ schema:
   mqtt_username: str?
   mqtt_password: password?
   mqtt_port: port?
-ingress: true
-ingress_port: 8000
-ingress_entry: /
-panel_title: GenMon
-panel_icon: mdi:engine-outline
-panel_admin: true

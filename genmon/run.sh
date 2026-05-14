@@ -5,7 +5,7 @@ set -euo pipefail
 readonly CONFIG_DIR="/addons/genmon"
 readonly GENMON_DIR="/opt/genmon"
 readonly MARKER_FILE="${CONFIG_DIR}/modified_configs"
-readonly LOG_FILE="/etc/genmon/kwlog.txt"
+readonly LOG_FILE="${CONFIG_DIR}/kwlog.txt"
 
 readonly GENMON_CONF="${CONFIG_DIR}/genmon.conf"
 readonly GENMQTT_CONF="${CONFIG_DIR}/genmqtt.conf"
@@ -91,7 +91,8 @@ ensure_config_dir
 mkdir -p /var/log
 mkdir -p /etc/genmon
 
-touch "${LOG_FILE}"
+# Setup kwLog
+replace_value "${GENMON_CONF}" "# kwlog=" "kwlog= ${LOG_FILE}"
 
 if [ ! -f "${MARKER_FILE}" ]; then
     log_warn "Modifying configuration files..."
