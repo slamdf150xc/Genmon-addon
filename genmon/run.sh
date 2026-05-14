@@ -70,68 +70,43 @@ append_if_missing() {
     grep -Fq "${line}" "${file}" || echo "${line}" >> "${file}"
 }
 
-enable_mqtt_config() {
-    if [ "${enable_mqtt}" != true ] && [ "${enable_mqtt}" != "true" ] && [ "${enable_mqtt}" != 1 ]; then
-        return
-    fi
-
-    log_info "Enabling and setting up MQTT..."
-    replace_value "${GENLOADER_CONF}" "\[genmqtt\]\\nmodule = genmqtt.py\\nenable = False" "[genmqtt]\nmodule = genmqtt.py\nenable = True"
-    set_key_value "${GENMQTT_CONF}" "mqtt_address" "${mqtt_ip_address}"
-    set_key_value "${GENMQTT_CONF}" "mqtt_port" "${mqtt_port}"
-    set_key_value "${GENMQTT_CONF}" "username" "${mqtt_username}"
-    set_key_value "${GENMQTT_CONF}" "password" "${mqtt_password}"
-    set_key_value "${GENMQTT_CONF}" "flush_interval" "60"
-    replace_value "${GENMQTT_CONF}" "numeric_json = False" "numeric_json = true"
-}
-
 ensure_config_dir
 
 # Create necessary directories for logs - FIXED TYPO
 mkdir -p /var/log
 mkdir -p /etc/genmon
 
-# Setup kwLog
+log_warn "Modifying configuration files..."
+
+log_info "Home Assistant Integration (Native)..."
+replace_value "${GENLOADER_CONF}" "\[genhalink\]\\nmodule = genhalink.py\\nenable = False" "[genhalink]\nmodule = genhalink.py\nenable = True"
+
 replace_value "${GENMON_CONF}" "# kwlog=" "kwlog= ${LOG_FILE}"
 
-if [ ! -f "${MARKER_FILE}" ]; then
-    log_warn "Modifying configuration files..."
+log_info "Enabling serial TCP..."
+set_key_value "${GENMON_CONF}" "use_serial_tcp" "True"
+log_info "Disabling outage check..."
+set_key_value "${GENMON_CONF}" "disableoutagecheck" "True"
 
-    log_info "Enabling serial TCP..."
-    replace_value "${GENMON_CONF}" "use_serial_tcp = False" "use_serial_tcp = True"
-    log_info "Disabling outage check..."
-    replace_value "${GENMON_CONF}" "disableoutagecheck = False" "disableoutagecheck = true"
-    # log_info "Setting serial TCP address and port..."
-    # set_key_value "${GENMON_CONF}" "port" "socket://${serial_tcp_ip_address}:${serial_tcp_port}"
+log_info "Modifying email files..."
+set_key_value "${MYMAIL_CONF}" "disableemail" "true"
+set_key_value "${MYMAIL_CONF}" "disableimap" "true"
+set_key_value "${MYMAIL_CONF}" "disablesmtp" "true"
 
-    log_info "Modifying email files..."
-    replace_value "${MYMAIL_CONF}" "disableemail = false" "disableemail = true"
-    replace_value "${MYMAIL_CONF}" "disableimap = false" "disableimap = true"
-    replace_value "${MYMAIL_CONF}" "disablesmtp = false" "disablesmtp = true"
+log_info "Disabling Raspberry Pi CPU temperature gauge..."
+append_if_missing "${GENMON_CONF}" "useraspberrypicputempgauge = false"
+log_info "Setting generator size..."
+set_key_value "${GENMON_CONF}" "nominalkw" "${generator_size}"
+log_info "Setting fuel type..."
+set_key_value "${GENMON_CONF}" "fueltype" "${fuel_type}"
+log_info "Setting site name..."
+set_key_value "${GENMON_CONF}" "sitename" "${sitename}"
+log_info "Setting serial TCP address..."
+set_key_value "${GENMON_CONF}" "serial_tcp_address" "${serial_tcp_ip_address}"
+log_info "Setting serial TCP port..."
+set_key_value "${GENMON_CONF}" "serial_tcp_port" "${serial_tcp_port}"
 
-    # if [ -f "${GENMON_DIR}/requirements.txt" ]; then
-    #     log_warn "Installing requirements..."
-    #     pip install --no-cache-dir --root-user-action=ignore -r "${GENMON_DIR}/requirements.txt"
-    # fi
-
-    log_info "Disabling Raspberry Pi CPU temperature gauge..."
-    append_if_missing "${GENMON_CONF}" "useraspberrypicputempgauge = false"
-    log_info "Setting generator size..."
-    set_key_value "${GENMON_CONF}" "nominalkw" "${generator_size}"
-    log_info "Setting fuel type..."
-    set_key_value "${GENMON_CONF}" "fueltype" "${fuel_type}"
-    log_info "Setting site name..."
-    set_key_value "${GENMON_CONF}" "sitename" "${sitename}"
-    log_info "Setting serial TCP address..."
-    set_key_value "${GENMON_CONF}" "serial_tcp_address" "${serial_tcp_ip_address}"
-    log_info "Setting serial TCP port..."
-    set_key_value "${GENMON_CONF}" "serial_tcp_port" "${serial_tcp_port}"
-
-    enable_mqtt_config
-
-    touch "${MARKER_FILE}"
-    log_info "Config updates complete!"
-fi
+log_info "Config updates complete!"
 
 bashio::log.green "Starting GenMon services..."
 "${GENMON_DIR}/startgenmon.sh" -c "${CONFIG_DIR}" start && tail -F /var/log/genmon.log
