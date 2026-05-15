@@ -26,7 +26,7 @@ mqtt_port="$(bashio::config 'mqtt_port')"
 
 ensure_config_dir() {
     if [ ! -d "${CONFIG_DIR}" ]; then
-        bashio::log "Deploying config files..."
+        bashio::log "$(date +'%Y-%m-%d %H:%M:%S,%3N') : Deploying config files..."
         "${GENMON_DIR}/genmonmaint.sh" -s -c "${CONFIG_DIR}"
     fi
 }
@@ -51,7 +51,7 @@ set_key_value() {
     is_key_value_set "${file}" "${key}" "${value}" && return
 
     if [ -n "${message}" ]; then
-        bashio::log "${message}"
+        bashio::log "$(date +'%Y-%m-%d %H:%M:%S,%3N') : ${message}"
     fi
 
     if grep -qE "^[[:space:]]*${key}[[:space:]]*=" "${file}"; then
@@ -71,7 +71,7 @@ replace_value() {
 
     if grep -q "${search}" "${file}"; then
         if [ -n "${message}" ]; then
-            bashio::log "${message}"
+            bashio::log "$(date +'%Y-%m-%d %H:%M:%S,%3N') : ${message}"
         fi
         sed -i "s|${search}|${replacement}|g" "${file}"
     fi
@@ -85,7 +85,7 @@ append_if_missing() {
     [ -f "${file}" ] || return
     if ! grep -Fq "${line}" "${file}"; then
         if [ -n "${message}" ]; then
-            bashio::log "${message}"
+            bashio::log "$(date +'%Y-%m-%d %H:%M:%S,%3N') : ${message}"
         fi
         echo "${line}" >> "${file}"
     fi
@@ -97,7 +97,7 @@ ensure_config_dir
 mkdir -p /var/log
 mkdir -p /etc/genmon
 
-bashio::log "Validating configuration files..."
+bashio::log "$(date +'%Y-%m-%d %H:%M:%S,%3N') : Validating configuration files..."
 
 replace_value "${GENMON_JS_FILE}" "baseUrl:      '/cmd/'," "baseUrl:      'cmd/'," "Fixing baseUrl in genmon.js..."
 replace_value "${GENLOADER_CONF}" "\[genhalink\]\\nmodule = genhalink.py\\nenable = False" "[genhalink]\nmodule = genhalink.py\nenable = True" "Enabling Home Assistant Integration (Native)..."
@@ -117,7 +117,7 @@ set_key_value "${MYMAIL_CONF}" "disableemail" "true" "Disabling local email engi
 set_key_value "${MYMAIL_CONF}" "disableimap" "true" "Disabling local IMAP engine..."
 set_key_value "${MYMAIL_CONF}" "disablesmtp" "true" "Disabling local SMTP engine..."
 
-bashio::log.green "Config updates complete!"
+bashio::log.green  "$(date +'%Y-%m-%d %H:%M:%S,%3N') : Config updates complete!"
 
-bashio::log.green "Starting GenMon services..."
+bashio::log.green  "$(date +'%Y-%m-%d %H:%M:%S,%3N') : Starting GenMon services..."
 "${GENMON_DIR}/startgenmon.sh" -c "${CONFIG_DIR}" start && tail -F /var/log/genmon.log
