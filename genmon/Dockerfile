@@ -1,4 +1,3 @@
-# Build arguments
 ARG BUILD_ARCH
 ARG BUILD_DATE
 ARG BUILD_DESCRIPTION
@@ -30,8 +29,6 @@ RUN chmod +x /opt/genmon/genmonmaint.sh
 RUN chmod +x /opt/genmon/genloader.py /opt/genmon/genserv.py /opt/genmon/genmon.py
 RUN /bin/bash /opt/genmon/genmonmaint.sh -i -n -c /addons/genmon
 
-COPY genmon.js /opt/genmon/static/js/
-
 COPY genservext.py /opt/genmon/
 RUN chmod +x /opt/genmon/genservext.py
 
@@ -39,7 +36,6 @@ COPY run.sh /
 RUN chmod +x /run.sh
 CMD [ "/run.sh" ]
 
-# Labels
 LABEL \
     io.hass.name="${BUILD_NAME}" \
     io.hass.description="${BUILD_DESCRIPTION}" \

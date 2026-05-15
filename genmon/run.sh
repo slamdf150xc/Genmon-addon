@@ -11,6 +11,7 @@ readonly GENMON_CONF="${CONFIG_DIR}/genmon.conf"
 readonly GENMQTT_CONF="${CONFIG_DIR}/genmqtt.conf"
 readonly MYMAIL_CONF="${CONFIG_DIR}/mymail.conf"
 readonly GENLOADER_CONF="${CONFIG_DIR}/genloader.conf"
+readonly GENMON_JS_FILE="${GENMON_DIR}/static/js/genmon.js"
 
 sitename="$(bashio::config 'sitename')"
 serial_tcp_ip_address="$(bashio::config 'serial_tcp_ip_address')"
@@ -23,28 +24,35 @@ mqtt_username="$(bashio::config 'mqtt_username')"
 mqtt_password="$(bashio::config 'mqtt_password')"
 mqtt_port="$(bashio::config 'mqtt_port')"
 
-log_info() {
-    bashio::log "${1}"
-}
-
-log_warn() {
-    bashio::log.yellow "${1}"
-}
-
 ensure_config_dir() {
     if [ ! -d "${CONFIG_DIR}" ]; then
-        log_info "Deploying config files..."
+        bashio::log "Deploying config files..."
         "${GENMON_DIR}/genmonmaint.sh" -s -c "${CONFIG_DIR}"
     fi
+}
+
+is_key_value_set() {
+    local file="${1}"
+    local key="${2}"
+    local value="${3}"
+    [ -n "${value}" ] || return 0
+    [ -f "${file}" ] || return 1
+    grep -qE "^[[:space:]]*${key}[[:space:]]*=[[:space:]]*${value}[[:space:]]*$" "${file}"
 }
 
 set_key_value() {
     local file="${1}"
     local key="${2}"
     local value="${3}"
+    local message="${4:-}"
 
-    [ -n "${value}" ] || return
     [ -f "${file}" ] || return
+
+    is_key_value_set "${file}" "${key}" "${value}" && return
+
+    if [ -n "${message}" ]; then
+        bashio::log "${message}"
+    fi
 
     if grep -qE "^[[:space:]]*${key}[[:space:]]*=" "${file}"; then
         sed -i "s|^[[:space:]]*${key}[[:space:]]*=.*|${key} = ${value}|" "${file}"
@@ -57,17 +65,30 @@ replace_value() {
     local file="${1}"
     local search="${2}"
     local replacement="${3}"
+    local message="${4:-}"
 
     [ -f "${file}" ] || return
-    sed -i "s|${search}|${replacement}|g" "${file}"
+
+    if grep -q "${search}" "${file}"; then
+        if [ -n "${message}" ]; then
+            bashio::log "${message}"
+        fi
+        sed -i "s|${search}|${replacement}|g" "${file}"
+    fi
 }
 
 append_if_missing() {
     local file="${1}"
     local line="${2}"
+    local message="${3:-}"
 
     [ -f "${file}" ] || return
-    grep -Fq "${line}" "${file}" || echo "${line}" >> "${file}"
+    if ! grep -Fq "${line}" "${file}"; then
+        if [ -n "${message}" ]; then
+            bashio::log "${message}"
+        fi
+        echo "${line}" >> "${file}"
+    fi
 }
 
 ensure_config_dir
@@ -76,37 +97,27 @@ ensure_config_dir
 mkdir -p /var/log
 mkdir -p /etc/genmon
 
-log_warn "Modifying configuration files..."
+bashio::log "Validating configuration files..."
 
-log_info "Home Assistant Integration (Native)..."
-replace_value "${GENLOADER_CONF}" "\[genhalink\]\\nmodule = genhalink.py\\nenable = False" "[genhalink]\nmodule = genhalink.py\nenable = True"
+replace_value "${GENMON_JS_FILE}" "baseUrl:      '/cmd/'," "baseUrl:      'cmd/'," "Fixing baseUrl in genmon.js..."
+replace_value "${GENLOADER_CONF}" "\[genhalink\]\\nmodule = genhalink.py\\nenable = False" "[genhalink]\nmodule = genhalink.py\nenable = True" "Enabling Home Assistant Integration (Native)..."
+replace_value "${GENMON_CONF}" "# kwlog=" "kwlog= ${LOG_FILE}" "Setting up kW logging directory..."
 
-replace_value "${GENMON_CONF}" "# kwlog=" "kwlog= ${LOG_FILE}"
+set_key_value "${GENMON_CONF}" "use_serial_tcp" "True" "Enabling serial TCP..."
+set_key_value "${GENMON_CONF}" "disableoutagecheck" "True" "Disabling outage check..."
+set_key_value "${GENMON_CONF}" "nominalkw" "${generator_size}" "Setting generator size to ${generator_size}..."
+set_key_value "${GENMON_CONF}" "fueltype" "${fuel_type}" "Setting fuel type to ${fuel_type}..."
+set_key_value "${GENMON_CONF}" "sitename" "${sitename}" "Setting site name to ${sitename}..."
+set_key_value "${GENMON_CONF}" "serial_tcp_address" "${serial_tcp_ip_address}" "Setting serial TCP address to ${serial_tcp_ip_address}..."
+set_key_value "${GENMON_CONF}" "serial_tcp_port" "${serial_tcp_port}" "Setting serial TCP port to ${serial_tcp_port}..."
 
-log_info "Enabling serial TCP..."
-set_key_value "${GENMON_CONF}" "use_serial_tcp" "True"
-log_info "Disabling outage check..."
-set_key_value "${GENMON_CONF}" "disableoutagecheck" "True"
+append_if_missing "${GENMON_CONF}" "useraspberrypicputempgauge = false" "Disabling Raspberry Pi CPU temperature gauge..."
 
-log_info "Modifying email files..."
-set_key_value "${MYMAIL_CONF}" "disableemail" "true"
-set_key_value "${MYMAIL_CONF}" "disableimap" "true"
-set_key_value "${MYMAIL_CONF}" "disablesmtp" "true"
+set_key_value "${MYMAIL_CONF}" "disableemail" "true" "Disabling local email engine..."
+set_key_value "${MYMAIL_CONF}" "disableimap" "true" "Disabling local IMAP engine..."
+set_key_value "${MYMAIL_CONF}" "disablesmtp" "true" "Disabling local SMTP engine..."
 
-log_info "Disabling Raspberry Pi CPU temperature gauge..."
-append_if_missing "${GENMON_CONF}" "useraspberrypicputempgauge = false"
-log_info "Setting generator size..."
-set_key_value "${GENMON_CONF}" "nominalkw" "${generator_size}"
-log_info "Setting fuel type..."
-set_key_value "${GENMON_CONF}" "fueltype" "${fuel_type}"
-log_info "Setting site name..."
-set_key_value "${GENMON_CONF}" "sitename" "${sitename}"
-log_info "Setting serial TCP address..."
-set_key_value "${GENMON_CONF}" "serial_tcp_address" "${serial_tcp_ip_address}"
-log_info "Setting serial TCP port..."
-set_key_value "${GENMON_CONF}" "serial_tcp_port" "${serial_tcp_port}"
-
-log_info "Config updates complete!"
+bashio::log.green "Config updates complete!"
 
 bashio::log.green "Starting GenMon services..."
 "${GENMON_DIR}/startgenmon.sh" -c "${CONFIG_DIR}" start && tail -F /var/log/genmon.log
