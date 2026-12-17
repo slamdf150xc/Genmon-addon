@@ -1,6 +1,6 @@
 ---
 name: GenMon
-version: "2.0.6"
+version: "2.0.6-1"
 slug: genmon
 description: GenMon generator monitor add-on for Home Assistant
 url: https://github.com/slamdf150xc/Genmon-addon
@@ -25,8 +25,9 @@ ports_description:
   "9083/tcp": GenMon Home Assistant Link (genhalink) API
   "8000/tcp": GenMon Web Interface (optional; Ingress is enabled by default)
 map:
-  - type: addons
+  - type: local_apps
     read_only: false
+    path: /addons
 options:
   sitename: SiteName
   enable_genhalink: true

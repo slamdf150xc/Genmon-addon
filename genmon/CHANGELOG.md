@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.6-1
+
+- Migrated deprecated `map` type `addons` to `local_apps` (mounted at `/addons`) to eliminate Home Assistant Supervisor validation warnings while preserving existing `/addons/genmon` configurations.
+
 ## 2.0.6
 
 Synced add-on versioning with upstream [GenMon](https://github.com/jgyates/genmon) **2.0.6** and optimized the add-on architecture.
