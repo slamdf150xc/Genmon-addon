@@ -1,0 +1,55 @@
+#include <tunables/global>
+
+profile genmon flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # Capabilities needed by s6-overlay, sudo (used by startgenmon.sh/genmonmaint.sh), and port binding
+  capability chown,
+  capability dac_override,
+  capability fowner,
+  capability kill,
+  capability net_bind_service,
+  capability setgid,
+  capability setuid,
+
+  # Network access (Ingress web UI, genhalink API, Serial-over-TCP bridge, mDNS/Zeroconf)
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network netlink raw,
+  network unix stream,
+  network unix dgram,
+
+  # Signals for process management (s6-overlay and genloader.py stopping/restarting modules)
+  signal (send, receive) peer=genmon,
+  signal (send) set=(kill,term,int,hup,cont),
+  signal (receive),
+
+  # General file access within container namespace, blocking sensitive kernel interfaces
+  file,
+  deny /proc/kcore r,
+  deny /proc/sysrq-trigger rw,
+  deny /sys/firmware/** rwx,
+
+  # S6-Overlay and container entrypoint
+  /init ix,
+  /command/** ix,
+  /package/** rix,
+  /etc/s6-overlay/** rix,
+  /run/** rwk,
+  /run.sh rix,
+
+  # Shell, utilities, bashio, and Python runtime
+  /bin/** ix,
+  /usr/bin/** ix,
+  /usr/local/bin/** ix,
+  /usr/lib/bashio/** rix,
+
+  # GenMon application scripts and persistent config/data/logs
+  /opt/genmon/** rix,
+  /data/** rw,
+  /addons/genmon/** rw,
+  /var/log/** rw,
+  /tmp/** rwk,
+}

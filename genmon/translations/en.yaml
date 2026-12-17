@@ -1,0 +1,26 @@
+---
+configuration:
+  sitename:
+    name: Site Name
+    description: Display name for your generator site shown in the GenMon UI.
+  serial_tcp_ip_address:
+    name: Serial-over-TCP Bridge IP Address
+    description: >-
+      IP address or hostname of your RS-232 to TCP bridge. Leave empty if you
+      configure a different connection method manually in genmon.conf.
+  serial_tcp_port:
+    name: Serial-over-TCP Bridge Port
+    description: TCP port exposed by your RS-232 to TCP bridge (e.g. 6638 or 8899).
+  generator_size:
+    name: Generator Size (kW)
+    description: Nominal rated kW capacity of your generator (optional).
+  fuel_type:
+    name: Fuel Type
+    description: Fuel source used by your generator (optional).
+  enable_genhalink:
+    name: Enable Home Assistant Link (genhalink)
+    description: >-
+      Enable GenMon's native Home Assistant API add-on (genhalink) on port 9083.
+network:
+  9083/tcp: GenMon Home Assistant Link (genhalink) API
+  8000/tcp: GenMon Web Interface (optional; Ingress is enabled by default)

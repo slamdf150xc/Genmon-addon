@@ -4,13 +4,50 @@ name: CI
 # yamllint disable-line rule:truthy
 on:
   push:
+    branches:
+      - main
   pull_request:
-    types:
-      - opened
-      - reopened
-      - synchronize
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  workflows:
-    uses: hassio-addons/workflows/.github/workflows/addon-ci.yaml@main
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run ShellCheck on run.sh
+        run: shellcheck genmon/run.sh
+
+      - name: Validate Python scripts
+        run: python3 -m py_compile .github/scripts/check_genmon_update.py
+
+      - name: Run yamllint
+        run: |
+          pip install --quiet yamllint
+          yamllint -c .yamllint \
+            genmon/config.yaml \
+            genmon/translations/en.yaml \
+            repository.yaml \
+            .github/workflows/ci.yaml \
+            .github/workflows/check-genmon-update.yaml
+
+  build:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Test Docker build (amd64)
+        run: |
+          docker build \
+            --build-arg BUILD_NAME="GenMon" \
+            --build-arg BUILD_VERSION="ci-test" \
+            --build-arg BUILD_ARCH="amd64" \
+            --build-arg BUILD_REPOSITORY="${{ github.repository }}" \
+            --tag "genmon-addon:ci" \
+            ./genmon

@@ -1,32 +1,23 @@
-# Home Assistant Community Add-on: GenMon
+# Home Assistant Add-on: GenMon
 
-![Project Stage][project-stage-shield]
-[![License][license-shield]](LICENSE.md)
-
-![Supports armhf Architecture][armhf-shield]
-![Supports armv7 Architecture][armv7-shield]
 ![Supports aarch64 Architecture][aarch64-shield]
 ![Supports amd64 Architecture][amd64-shield]
-![Supports i386 Architecture][i386-shield]
+[![License][license-shield]](LICENSE.md)
 
 GenMon add-on for Home Assistant.
 
 ## About
 
-I created this add-on to keep all services being consumed by Home Assistant on the 
-Home Assistant server and be monitored by the Home Assistant Supervisor.
+I created this add-on to run [GenMon](https://github.com/jgyates/genmon) directly on the Home Assistant host, managed and monitored by the Home Assistant Supervisor with built-in Ingress and native `genhalink` support.
 
-I'm not the creator of the GenMon software, I simply made the Home Assistant add-on.
+I'm not the creator of the GenMon software—I maintain this Home Assistant add-on wrapper.
 
-[:books: Read the full add-on documentation][docs]
+[:books: Read the add-on documentation](genmon/DOCS.md)
 
 ## Support
 
-Got questions about GenMon?
-
-Please have a look at the [software creators repo][genmon-repo].
-
-You could also [open an issue here][issue] GitHub.
+- Questions about GenMon itself? Check the [upstream GenMon repository][genmon-repo] and [GenMon Wiki][docs].
+- Issues with this Home Assistant add-on? [Open an issue here][issue].
 
 ## License
 
@@ -54,14 +45,7 @@ SOFTWARE.
 
 [aarch64-shield]: https://img.shields.io/badge/aarch64-yes-green.svg
 [amd64-shield]: https://img.shields.io/badge/amd64-yes-green.svg
-[armhf-shield]: https://img.shields.io/badge/armhf-yes-green.svg
-[armv7-shield]: https://img.shields.io/badge/armv7-yes-green.svg
 [docs]: https://github.com/jgyates/genmon/wiki
 [genmon-repo]: https://github.com/jgyates/genmon
-[i386-shield]: https://img.shields.io/badge/i386-yes-green.svg
-[issue]: https://github.com/jgyates/genmon/issues
-[license-shield]: https://img.shields.io/github/license/hassio-addons/addon-example.svg
-[maintenance-shield]: https://img.shields.io/maintenance/yes/2023.svg
-[project-stage-shield]: https://img.shields.io/badge/project%20stage-pre%20release-brightgreen.svg
-[releases]: https://github.com/slamdf150xc/Genmon-addon/releases
-[repository]: https://github.com/slamdf150xc/Genmon-addon
+[issue]: https://github.com/slamdf150xc/Genmon-addon/issues
+[license-shield]: https://img.shields.io/github/license/slamdf150xc/Genmon-addon.svg

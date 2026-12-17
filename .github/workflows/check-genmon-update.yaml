@@ -1,0 +1,64 @@
+---
+name: Check Upstream GenMon Update
+
+# yamllint disable-line rule:truthy
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      force_update:
+        description: "Pull latest upstream master commit even if GENMON_VERSION has not bumped"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-genmon-update
+  cancel-in-progress: false
+
+jobs:
+  check-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check upstream GenMon version
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ inputs.force_update }}" = "true" ]; then
+            python3 .github/scripts/check_genmon_update.py --force
+          else
+            python3 .github/scripts/check_genmon_update.py
+          fi
+
+      - name: Verify Docker image builds cleanly before publishing update
+        if: steps.check.outputs.updated == 'true'
+        run: |
+          docker build \
+            --build-arg BUILD_NAME="GenMon" \
+            --build-arg BUILD_VERSION="${{ steps.check.outputs.new_version }}" \
+            --build-arg BUILD_ARCH="amd64" \
+            --build-arg BUILD_REPOSITORY="${{ github.repository }}" \
+            --tag "genmon-addon:verify" \
+            ./genmon
+
+      - name: Commit and push version bump
+        if: steps.check.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add genmon/config.yaml genmon/Dockerfile genmon/CHANGELOG.md
+          git commit -m "chore: update GenMon to ${{ steps.check.outputs.new_version }}"
+          git push origin HEAD:main

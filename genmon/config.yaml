@@ -1,36 +1,39 @@
 ---
 name: GenMon
-version: 1.1.0
+version: "2.0.6"
 slug: genmon
-description: GenMon add-on for Home Assistant
+description: GenMon generator monitor add-on for Home Assistant
 url: https://github.com/slamdf150xc/Genmon-addon
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+init: false
+apparmor: true
 ingress: true
 ingress_port: 8000
 ingress_stream: true
 panel_title: GenMon
 panel_icon: mdi:engine-outline
 panel_admin: true
+watchdog: http://[HOST]:8000/
 ports:
   "9083/tcp": 9083
-init: false
-hassio_api: true
-hassio_role: default
+  "8000/tcp": null
+ports_description:
+  "9083/tcp": GenMon Home Assistant Link (genhalink) API
+  "8000/tcp": GenMon Web Interface (optional; Ingress is enabled by default)
 map:
   - type: addons
     read_only: false
-arch:
-  - aarch64
-  - amd64
-  - armhf
-  - armv7
-  - i386
 options:
-  sitename: "SiteName"
-  serial_tcp_ip_address: 10.10.10.35
-  serial_tcp_port: 6638
+  sitename: SiteName
+  enable_genhalink: true
 schema:
   sitename: str?
   serial_tcp_ip_address: str?
   serial_tcp_port: port?
   generator_size: int?
   fuel_type: list(Natural Gas|Propane|Diesel|Gasoline)?
+  enable_genhalink: bool?
