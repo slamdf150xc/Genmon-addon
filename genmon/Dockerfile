@@ -13,8 +13,8 @@ RUN apk add --no-cache \
         tzdata
 
 # Pin upstream GenMon version and commit so Docker busts cache on updates
-ARG GENMON_VERSION="2.0.6"
-ARG GENMON_COMMIT="ceb52001da438e02d5d6a4ae8442314fd0bbb5f2"
+ARG GENMON_VERSION="2.0.7"
+ARG GENMON_COMMIT="32edc32060b54eef0e25c610cdb90286a103597f"
 
 WORKDIR /opt/genmon
 
